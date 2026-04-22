@@ -1,0 +1,113 @@
+```html
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>አዲሱ - Addisu Chat</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #e5ddd5; display: flex; flex-direction: column; height: 100vh; }
+        .header { background: #075e54; color: white; padding: 15px; text-align: center; font-size: 22px; font-weight: bold; }
+        #auth-section, #chat-section { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        input { width: 85%; padding: 12px; margin: 8px; border-radius: 25px; border: 1px solid #ccc; outline: none; }
+        button { width: 60%; padding: 12px; background: #25d366; color: white; border: none; border-radius: 25px; cursor: pointer; font-weight: bold; font-size: 16px; }
+        #chat-box { width: 100%; flex: 1; background: white; border-radius: 10px; overflow-y: auto; padding: 10px; margin-bottom: 10px; display: none; }
+        .msg { padding: 8px 12px; margin: 5px; border-radius: 10px; background: #dcf8c6; align-self: flex-end; max-width: 70%; }
+        .translate-btn { font-size: 10px; color: blue; cursor: pointer; margin-left: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="header">አዲሱ (Addisu Chat)</div>
+
+<div id="auth-section">
+    <h3>በስልክ ቁጥር ይግቡ</h3>
+    <div id="recaptcha-container"></div>
+    <input type="tel" id="phone" placeholder="+251912345678">
+    <button onclick="sendOTP()">ኮድ ላክ</button>
+    <input type="text" id="otp" placeholder="የደረሰዎትን ኮድ ያስገቡ" style="display:none;">
+    <button id="verifyBtn" onclick="verifyOTP()" style="display:none; margin-top:10px;">አረጋግጥ</button>
+</div>
+
+<div id="chat-section" style="display:none;">
+    <input type="text" id="searchUser" placeholder="ሰውን በስልክ ቁጥር ይፈልጉ...">
+    <div id="chat-box"></div>
+    <div style="width:100%; display:flex; gap:5px;">
+        <input type="text" id="messageInput" placeholder="መልእክት ይጻፉ...">
+        <button style="width:30%;" onclick="sendMessage()">ላክ</button>
+    </div>
+</div>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyBpJVxePoKnaodqqWXMNZ2N9i6rNfGvO_c",
+        authDomain: "addisu-project.firebaseapp.com",
+        databaseURL: "https://addisu-project-default-rtdb.firebaseio.com",
+        projectId: "addisu-project",
+        storageBucket: "addisu-project.appspot.com",
+        appId: "1:502433903471:web:b8f0a8d46101f357602059"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    function sendOTP() {
+        const phone = document.getElementById('phone').value;
+        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container');
+        auth.signInWithPhoneNumber(phone, window.recaptchaVerifier).then(result => {
+            window.confirmationResult = result;
+            document.getElementById('otp').style.display = 'block';
+            document.getElementById('verifyBtn').style.display = 'block';
+            alert("ኮድ ተልኳል!");
+        });
+    }
+
+    function verifyOTP() {
+        const code = document.getElementById('otp').value;
+        confirmationResult.confirm(code).then(user => {
+            document.getElementById('auth-section').style.display = 'none';
+            document.getElementById('chat-section').style.display = 'flex';
+            document.getElementById('chat-box').style.display = 'block';
+            loadMessages();
+        });
+    }
+
+    function sendMessage() {
+        const text = document.getElementById('messageInput').value;
+        const user = auth.currentUser;
+        if (text && user) {
+            db.ref('messages').push({
+                sender: user.phoneNumber,
+                text: text,
+                timestamp: Date.now()
+            });
+            document.getElementById('messageInput').value = '';
+        }
+    }
+
+    function loadMessages() {
+        db.ref('messages').on('child_added', snapshot => {
+            const data = snapshot.val();
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'msg';
+            msgDiv.innerHTML = `<b>${data.sender}:</b> ${data.text} <span class="translate-btn" onclick="translateMsg(this, '${data.text}')">[ተርጉም]</span>`;
+            document.getElementById('chat-box').appendChild(msgDiv);
+        });
+    }
+
+    async function translateMsg(el, text) {
+        // Simple mock translation for UI
+        el.innerText = "...ተረጎመ...";
+        setTimeout(() => { el.innerText = "(Translated: " + text + ")"; }, 1000);
+    }
+</script>
+
+</body>
+</html>
+```
+
+Citations: [[1]](https://www.google.com/search?q=https://github.com/faisaldeveloped/Hotel)
